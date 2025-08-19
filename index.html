@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>SDGs性別平權</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url('village_background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    overflow: hidden;
+  }
+  #header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background-color: rgba(255, 255, 255, 0.7);
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 100;
+  }
+  #houses {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+  }
+  .house {
+    width: 80px;
+    height: 80px;
+    background: url('Frame 1.jpg') no-repeat center center;
+    background-size: contain;
+    position: absolute;
+    cursor: pointer;
+    animation: float 4s ease-in-out infinite alternate;
+  }
+  @keyframes float {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-20px); }
+  }
+  #questionModal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    border: 2px solid #333;
+    padding: 20px;
+    z-index: 200;
+  }
+  #overlay {
+    display: none;
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 150;
+  }
+  #options button {
+    display: block;
+    margin: 5px 0;
+    padding: 8px 12px;
+    width: 100%;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="title">SDGs性別平權</div>
+  <div id="score">答對題數: 0</div>
+</div>
+
+<div id="houses">
+  <!-- 熱氣球由 JS 生成 -->
+</div>
+
+<div id="overlay"></div>
+
+<div id="questionModal">
+  <div id="questionText"></div>
+  <div id="options"></div>
+</div>
+
+<script>
+const questions = [
+  {q:"題目1：性別平權是什麼？", options:["A. 男女平等","B. 只關注女性","C. 只關注男性"], answer:0},
+  {q:"題目2：以下哪一項有助於性別平等？", options:["A. 工作分工不分性別","B. 男性專屬工作","C. 女性專屬工作"], answer:0},
+  {q:"題目3：以下哪一個行為不利於性別平等？", options:["A. 鼓勵男女都參與家務","B. 給男性工作優先","C. 提供女性教育機會"], answer:1},
+  {q:"題目4：在職場中實現性別平等，最重要的是？", options:["A. 平等薪資","B. 男女分工明確","C. 只錄用男性"], answer:0},
+  {q:"題目5：以下哪種政策有助於性別平等？", options:["A. 育嬰假男女平等","B. 只提供女性育嬰假","C. 取消育嬰假"], answer:0},
+  {q:"題目6：教育中實現性別平等的方式？", options:["A. 提供男女平等學習資源","B. 只重視男性學習","C. 限制女性學習"], answer:0},
+  {q:"題目7：性別刻板印象是什麼？", options:["A. 男女角色固定的偏見","B. 平等對待每個人","C. 尊重多樣性"], answer:0},
+  {q:"題目8：以下哪個行動促進性別平等？", options:["A. 男女皆可參加領導職務","B. 限制女性參與工作","C. 只錄用男性"], answer:0},
+  {q:"題目9：社會中消除性別歧視的方式？", options:["A. 教育與立法","B. 強化性別隔離","C. 偏袒某一性別"], answer:0},
+  {q:"題目10：家庭中性別平等的重要性？", options:["A. 共同分擔家務","B. 家務只由女性完成","C. 家務只由男性完成"], answer:0}
+];
+
+let score = 0;
+let answered = [];
+
+const housesContainer = document.getElementById('houses');
+const modal = document.getElementById('questionModal');
+const overlay = document.getElementById('overlay');
+const questionText = document.getElementById('questionText');
+const optionsDiv = document.getElementById('options');
+const scoreDiv = document.getElementById('score');
+
+// 生成漂浮熱氣球並隨機分散
+questions.forEach((_, index) => {
+  const house = document.createElement('div');
+  house.classList.add('house');
+  house.dataset.index = index;
+  house.style.top = Math.random() * (window.innerHeight - 150) + 100 + 'px';
+  house.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+  house.style.animationDuration = (3 + Math.random() * 2) + 's';
+  housesContainer.appendChild(house);
+  
+  house.addEventListener('click', () => {
+    if (!answered.includes(index)) showQuestion(index);
+  });
+});
+
+function showQuestion(index) {
+  modal.style.display = 'block';
+  overlay.style.display = 'block';
+  const q = questions[index];
+  questionText.textContent = q.q;
+  optionsDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(index, i);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(index, selected) {
+  if (selected === questions[index].answer) {
+    score++;
+    alert("答對了！");
+  } else {
+    alert(`答錯了！正確答案是: ${questions[index].options[questions[index].answer]}`);
+  }
+  answered.push(index);
+  scoreDiv.textContent = `答對題數: ${score}`;
+  modal.style.display = 'none';
+  overlay.style.display = 'none';
+  
+  if (answered.length === questions.length) {
+    endGame();
+  }
+}
+
+function endGame() {
+  if (score < 8) {
+    if (confirm("答對少於8題，是否重新挑戰？")) location.reload();
+  } else {
+    alert("恭喜！答對8題以上，前往下一關！");
+    // window.location.href = "next_level.html";
+  }
+}
+</script>
+</body>
+</html>
+
+
